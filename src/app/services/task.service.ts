@@ -11,8 +11,23 @@ export class TaskService {
     // The signal holding the array of tasks
     private _tasks = signal<Task[]>([]);
 
+    private _filter = signal<'all' | 'done' | 'todo'>('all');
+
     // A public version of tasks (read-only outside this service)
-    readonly tasks = computed(() => this._tasks());
+    readonly tasks = computed(() => {
+        const filter = this._filter();
+        const all = this._tasks();
+
+        if (filter === 'done') return all.filter(t => t.done);
+        if (filter === 'todo') return all.filter(t => !t.done);
+        return all; // 'all'
+    });
+
+    readonly filter = computed(() => this._filter());
+
+    setFilter(newFilter: 'all' | 'done' | 'todo') {
+        this._filter.set(newFilter);
+    }
 
     // Add a new task to the list
     // - Takes a title (string) passed in from a component

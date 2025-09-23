@@ -7,6 +7,11 @@ import { TaskService } from '../services/task.service';
   standalone: true,
   imports: [CommonModule],
   template: `
+
+    <div class='filters'>
+        <button (click)="taskService.setFilter('all')">All</button>
+        <button (click)="taskService.setFilter('todo')">Todo</button>
+        <button (click)="taskService.setFilter('done')">Done</button>
     <ul>
       @for (task of taskService.tasks(); track task.id) {
         <li>

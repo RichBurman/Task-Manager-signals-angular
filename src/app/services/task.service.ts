@@ -11,18 +11,25 @@ export class TaskService {
     // The signal holding the array of tasks
     private _tasks = signal<Task[]>([]);
 
+    // 🔹 Holds the current filter setting ("all", "done", or "todo")
+    // This is a signal so when the filter changes, Angular knows to react.
     private _filter = signal<'all' | 'done' | 'todo'>('all');
 
-    // A public version of tasks (read-only outside this service)
+    // 🔹 Computed signal: decides what tasks to show based on filter
+    // - If filter is "done" → only return completed tasks
+    // - If filter is "todo" → only return tasks not completed
+    // - If filter is "all" → return everything
+    // Whenever _tasks OR _filter changes, this recomputes automatically.
     readonly tasks = computed(() => {
-        const filter = this._filter();
-        const all = this._tasks();
+        const filter = this._filter();   // current filter
+        const all = this._tasks();       // all tasks
 
         if (filter === 'done') return all.filter(t => t.done);
         if (filter === 'todo') return all.filter(t => !t.done);
-        return all; // 'all'
+        return all; // default → show all tasks
     });
 
+    // 🔹 Expose the current filter so components can display it if needed
     readonly filter = computed(() => this._filter());
 
     setFilter(newFilter: 'all' | 'done' | 'todo') {
@@ -60,74 +67,76 @@ export class TaskService {
     // - Takes the id of the task to remove
     // - Uses .filter() to keep only tasks whose id does NOT match
     // - Returns a NEW array with that task removed
+    // - Filter removes the one with the matching id
+
     deleteTask(id: number) {
         this._tasks.update(tasks => tasks.filter(t => t.id !== id));
     }
 
-//     Other useful array methods (besides map and filter)
-//     In Angular projects, you’ll often see these too:
+    //     Other useful array methods (besides map and filter)
+    //     In Angular projects, you’ll often see these too:
 
-// .forEach()
+    // .forEach()
 
-// Goes through each item in an array.
+    // Goes through each item in an array.
 
-// Doesn’t return a new array → just lets you “do something” with each item.
+    // Doesn’t return a new array → just lets you “do something” with each item.
 
-// Example:
+    // Example:
 
-// [1,2,3].forEach(n => console.log(n));
-
-
-// .find()
-
-// Finds the first item that matches a condition.
-
-// Returns that item (or undefined if none found).
-
-// Example:
-
-// [1,2,3].find(n => n > 1); // returns 2
+    // [1,2,3].forEach(n => console.log(n));
 
 
-// .some()
+    // .find()
 
-// Checks if at least one item passes a test.
+    // Finds the first item that matches a condition.
 
-// Returns true or false.
+    // Returns that item (or undefined if none found).
 
-// Example:
+    // Example:
 
-// [1,2,3].some(n => n > 2); // true
-
-
-// .every()
-
-// Checks if all items pass a test.
-
-// Returns true or false.
-
-// Example:
-
-// [1,2,3].every(n => n > 0); // true
+    // [1,2,3].find(n => n > 1); // returns 2
 
 
-// .reduce()
+    // .some()
 
-// Very powerful → lets you “reduce” an array into a single value (sum, average, object, etc).
+    // Checks if at least one item passes a test.
 
-// Example:
+    // Returns true or false.
 
-// [1,2,3].reduce((total, n) => total + n, 0); // 6
+    // Example:
+
+    // [1,2,3].some(n => n > 2); // true
 
 
-// .sort()
+    // .every()
 
-// Sorts items in the array.
+    // Checks if all items pass a test.
 
-// ⚠️ Modifies the original array (unlike map/filter).
+    // Returns true or false.
 
-// Example:
+    // Example:
 
-// [3,1,2].sort(); // [1,2,3]
+    // [1,2,3].every(n => n > 0); // true
+
+
+    // .reduce()
+
+    // Very powerful → lets you “reduce” an array into a single value (sum, average, object, etc).
+
+    // Example:
+
+    // [1,2,3].reduce((total, n) => total + n, 0); // 6
+
+
+    // .sort()
+
+    // Sorts items in the array.
+
+    // ⚠️ Modifies the original array (unlike map/filter).
+
+    // Example:
+
+    // [3,1,2].sort(); // [1,2,3]
 
 }
